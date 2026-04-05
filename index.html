@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinanceX Ultimate | Elite Finans Yönetimi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        
+        :root {
+            --primary: #3b82f6;
+            --secondary: #1d4ed8;
+            --dark: #020617;
+            --glass: rgba(15, 23, 42, 0.6);
+            --border: rgba(255, 255, 255, 0.08);
+            --neon: 0 0 20px rgba(59, 130, 246, 0.5);
+        }
+
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: var(--dark); 
+            color: #f8fafc; 
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        .glass { background: var(--glass); backdrop-filter: blur(24px); border: 1px solid var(--border); }
+        .glass-dark { background: rgba(2, 6, 23, 0.85); backdrop-filter: blur(32px); border: 1px solid var(--border); }
+        
+        .gradient-blue { background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); }
+        .neon-glow { box-shadow: var(--neon); }
+        
+        .card-hover { transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1); }
+        .card-hover:hover { 
+            transform: translateY(-12px) scale(1.01); 
+            border-color: rgba(59, 130, 246, 0.4); 
+            box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.6); 
+        }
+
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 10px; }
+
+        .live-dot { width: 10px; height: 10px; background-color: #ef4444; border-radius: 50%; display: inline-block; animation: blink 1.5s infinite; box-shadow: 0 0 10px #ef4444; }
+        @keyframes blink { 0% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.9); } 100% { opacity: 1; transform: scale(1); } }
+
+        .nav-item { cursor: pointer; transition: all 0.4s ease; position: relative; }
+        .nav-item::after { content: ''; position: absolute; bottom: -4px; left: 50%; width: 0; height: 3px; background: var(--primary); transition: all 0.4s ease; transform: translateX(-50%); border-radius: 10px; }
+        .nav-item.active { color: var(--primary); font-weight: 800; }
+        .nav-item.active::after { width: 24px; }
+
+        .tab-content { display: none; animation: fadeIn 0.6s ease-out; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        .method-btn { cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); border: 1px solid var(--border); }
+        .method-btn:hover { background: rgba(59, 130, 246, 0.15); border-color: rgba(59, 130, 246, 0.5); transform: scale(1.03); }
+        .method-active { background: rgba(59, 130, 246, 0.25) !important; border-color: var(--primary) !important; box-shadow: 0 0 25px rgba(59, 130, 246, 0.4); }
+
+        /* Advanced Chat UI */
+        .chat-bubble { max-width: 85%; border-radius: 24px; padding: 14px 20px; margin-bottom: 12px; position: relative; font-size: 14px; line-height: 1.6; animation: slideIn 0.3s ease; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .chat-user { background: var(--primary); color: white; margin-left: auto; border-bottom-right-radius: 4px; font-weight: 500; }
+        .chat-bot { background: rgba(255,255,255,0.08); color: #e2e8f0; border-bottom-left-radius: 4px; border: 1px solid rgba(255,255,255,0.05); }
+        .chat-time { font-size: 9px; opacity: 0.5; margin-top: 4px; display: block; }
+        .chat-img { max-width: 200px; border-radius: 15px; margin-top: 8px; border: 2px solid rgba(255,255,255,0.1); cursor: pointer; }
+
+        .support-float {
+            position: fixed; bottom: 30px; right: 30px; width: 65px; height: 65px; background: var(--primary);
+            border-radius: 24px; display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 15px 35px rgba(59, 130, 246, 0.4); cursor: pointer; z-index: 90; transition: all 0.3s ease;
+        }
+        .support-float:hover { transform: scale(1.1) rotate(5deg); }
+
+        .quick-btn { background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.2); padding: 10px 18px; border-radius: 15px; font-size: 12px; font-weight: 700; color: #60a5fa; transition: all 0.3s ease; cursor: pointer; }
+        .quick-btn:hover { background: var(--primary); color: white; transform: translateY(-2px); }
+
+        /* Live Ticker */
+        .ticker-wrap { width: 100%; overflow: hidden; background: rgba(59, 130, 246, 0.05); border-bottom: 1px solid var(--border); padding: 10px 0; }
+        .ticker { display: inline-block; white-space: nowrap; animation: ticker 60s linear infinite; }
+        .ticker-item { display: inline-block; padding: 0 30px; font-size: 11px; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.1em; }
+        .ticker-item span { color: #10b981; }
+        @keyframes ticker { 0% { transform: translate3d(0, 0, 0); } 100% { transform: translate3d(-100%, 0, 0); } }
+
+        /* Mobile Menu */
+        .mobile-nav-item { cursor: pointer; transition: all 0.3s ease; }
+        .mobile-nav-item:hover { color: var(--primary); transform: scale(1.1); }
+
+        @media (max-width: 768px) {
+            .glass { border-radius: 2rem !important; }
+            .tab-content { padding: 0 !important; }
+            main { padding: 1.5rem !important; }
+            h2 { font-size: 2.5rem !important; }
+            .card-hover:hover { transform: none !important; }
+            .chat-bubble { max-width: 95% !important; }
+        }
+    </style>
+</head>
+<body class="min-h-screen custom-scrollbar">
+    <canvas id="confetti-canvas"></canvas>
+    
+    <!-- Audio Elements -->
+    <audio id="dingSound" src="https://assets.mixkit.co/active_storage/sfx/2358/2358-preview.mp3" preload="auto"></audio>
+    <audio id="successSound" src="https://assets.mixkit.co/active_storage/sfx/1435/1435-preview.mp3" preload="auto"></audio>
+
+    <!-- Global Live Ticker -->
+    <div class="ticker-wrap">
+        <div class="ticker" id="liveTicker">
+            <div class="ticker-item">Mert K. <span>₺12.500</span> yatırım yaptı</div>
+            <div class="ticker-item">Selin G. <span>₺4.200</span> çekim yaptı</div>
+            <div class="ticker-item">Bora Y. <span>₺50.000</span> yatırım yaptı</div>
+            <div class="ticker-item">Caner S. <span>₺2.150</span> yatırım yaptı</div>
+            <div class="ticker-item">Zeynep A. <span>₺8.900</span> çekim yaptı</div>
+        </div>
+    </div>
+
+    <!-- Payment Details Modal -->
+    <div id="paymentModal" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-4 backdrop-blur-xl bg-black/80">
+        <div class="glass-dark w-full max-w-xl rounded-[3rem] p-12 relative border border-white/10 shadow-2xl">
+            <button onclick="closeModal()" class="absolute top-10 right-10 text-slate-400 hover:text-white transition-all hover:rotate-90"><i class="fas fa-times text-3xl"></i></button>
+            <div class="text-center mb-12">
+                <div id="modalIcon" class="w-24 h-24 bg-blue-500/10 text-blue-500 rounded-[2rem] flex items-center justify-center mx-auto mb-8 text-4xl shadow-inner"><i class="fas fa-university"></i></div>
+                <h3 class="text-4xl font-black tracking-tight" id="modalTitle">Ödeme Bilgileri</h3>
+                <p class="text-slate-400 mt-3 text-lg font-medium">Lütfen bilgileri kopyalayarak ödemenizi tamamlayın.</p>
+            </div>
+            <div id="paymentContent" class="space-y-6"></div>
+            <button onclick="confirmPayment()" class="w-full mt-10 gradient-blue text-white font-black py-6 rounded-[2rem] transition-all shadow-2xl shadow-blue-600/30 hover:opacity-90 active:scale-95 text-lg">ÖDEMEYİ YAPTIM</button>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="glass sticky top-0 z-50 px-6 md:px-12 py-6 md:py-8 flex justify-between items-center border-b border-white/5">
+        <div class="flex items-center gap-4 md:gap-6 group cursor-pointer" onclick="switchTab('dashboard')">
+            <div class="w-10 h-10 md:w-14 md:h-14 gradient-blue rounded-xl md:rounded-[1.5rem] flex items-center justify-center shadow-2xl shadow-blue-500/40 group-hover:rotate-12 transition-transform neon-glow"><i class="fas fa-bolt text-white text-xl md:text-2xl"></i></div>
+            <div class="flex flex-col">
+                <span class="text-xl md:text-3xl font-black tracking-tighter leading-none">FINANCE<span class="text-blue-500">ULTIMATE</span></span>
+                <span class="text-[8px] md:text-[10px] font-black text-slate-500 uppercase tracking-[0.3em] md:tracking-[0.5em] mt-1">World's Best Panel</span>
+            </div>
+        </div>
+        
+        <!-- Desktop Nav -->
+        <div class="hidden xl:flex items-center gap-14 text-xs font-black text-slate-400 uppercase tracking-[0.2em]">
+            <a onclick="switchTab('dashboard')" class="nav-item active" id="nav-dashboard">Panel</a>
+            <a onclick="switchTab('wallet')" class="nav-item" id="nav-wallet">Cüzdan</a>
+            <a onclick="switchTab('support')" class="nav-item" id="nav-support">Destek</a>
+            <a onclick="switchTab('profile')" class="nav-item" id="nav-profile">Profil</a>
+        </div>
+
+        <div class="flex items-center gap-4 md:gap-8">
+            <div class="flex items-center gap-4 pl-4 md:pl-8 border-l border-white/10">
+                <div class="text-right hidden sm:block">
+                    <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Elite Member</p>
+                    <p class="text-lg font-black text-white" id="navUserName">Arda K.</p>
+                </div>
+                <div class="w-10 h-10 md:w-14 md:h-14 rounded-xl md:rounded-2xl bg-slate-800 border-2 border-blue-500/30 flex items-center justify-center overflow-hidden shadow-2xl">
+                    <img id="navUserAvatar" src="https://ui-avatars.com/api/?name=Arda+K&background=1e293b&color=3b82f6" alt="Avatar" class="w-full h-full object-cover">
+                </div>
+            </div>
+            <!-- Mobile Menu Toggle -->
+            <button onclick="toggleMobileMenu()" class="xl:hidden w-10 h-10 flex items-center justify-center text-white text-xl">
+                <i class="fas fa-bars" id="menuIcon"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu Overlay -->
+    <div id="mobileMenu" class="fixed inset-0 z-[60] hidden bg-black/95 backdrop-blur-2xl xl:hidden">
+        <div class="flex flex-col items-center justify-center h-full gap-10 text-2xl font-black uppercase tracking-widest">
+            <a onclick="switchTab('dashboard'); toggleMobileMenu()" class="mobile-nav-item">Panel</a>
+            <a onclick="switchTab('wallet'); toggleMobileMenu()" class="mobile-nav-item">Cüzdan</a>
+            <a onclick="switchTab('support'); toggleMobileMenu()" class="mobile-nav-item">Destek</a>
+            <a onclick="switchTab('profile'); toggleMobileMenu()" class="mobile-nav-item">Profil</a>
+            <button onclick="toggleMobileMenu()" class="mt-10 w-16 h-16 rounded-full bg-white/5 flex items-center justify-center text-blue-500">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    </div>
+
+    <main class="max-w-7xl mx-auto p-10 md:p-16">
+        
+        <!-- DASHBOARD TAB -->
+        <div id="dashboard" class="tab-content active space-y-14">
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+                <div class="lg:col-span-2 glass p-12 rounded-[4rem] border-l-8 border-blue-500 relative overflow-hidden group">
+                    <div class="absolute -right-10 -bottom-10 text-blue-500/5 text-[15rem] group-hover:scale-110 transition-transform"><i class="fas fa-wallet"></i></div>
+                    <div class="relative z-10">
+                        <p class="text-xs font-black text-slate-500 uppercase tracking-[0.3em] mb-4">Portföy Değeri</p>
+                        <h2 class="text-6xl font-black text-white tracking-tighter" id="portfolyoDegeri">₺425.850,00</h2>
+                        <div class="mt-8 flex items-center gap-4">
+                            <div class="px-4 py-2 bg-green-400/10 rounded-2xl text-green-400 text-sm font-black flex items-center gap-2"><i class="fas fa-arrow-trend-up"></i> +14.2%</div>
+                            <span class="text-slate-500 font-bold text-sm uppercase tracking-widest">Bu Ay Gelişim</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="glass p-12 rounded-[4rem] border-l-8 border-emerald-500 relative overflow-hidden group">
+                    <p class="text-xs font-black text-slate-500 uppercase tracking-[0.3em] mb-4">Hazır Bakiye</p>
+                    <h2 class="text-4xl font-black text-white" id="hazirBakiye">₺84.250,50</h2>
+                    <div class="mt-8 flex items-center gap-3">
+                        <div class="w-10 h-10 bg-emerald-500/10 text-emerald-500 rounded-xl flex items-center justify-center"><i class="fas fa-bolt"></i></div>
+                        <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-tight">Anında Çekim <br> Limitleri Aktif</span>
+                    </div>
+                </div>
+                <div class="glass p-12 rounded-[4rem] border-l-8 border-purple-600 relative overflow-hidden group">
+                    <p class="text-xs font-black text-slate-500 uppercase tracking-[0.3em] mb-4">Aylık Kazanç</p>
+                    <h2 class="text-4xl font-black text-purple-400" id="aylikKazanc">+₺12.450</h2>
+                    <div class="mt-8">
+                        <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden"><div class="bg-purple-500 h-full w-[75%] rounded-full shadow-[0_0_15px_#a855f7]"></div></div>
+                        <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest mt-3">Hedef: ₺20.000 / Ay</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-12">
+                <div class="xl:col-span-8 glass rounded-[4rem] p-12">
+                    <div class="flex items-center justify-between mb-10"><h3 class="text-2xl font-black tracking-tight">Varlık Analitiği</h3></div>
+                    <canvas id="growthChart" height="250"></canvas>
+                </div>
+                <div class="xl:col-span-4 space-y-8">
+                    <div class="glass rounded-[3rem] p-10 border-t-8 border-blue-500">
+                        <div class="flex items-center justify-between mb-10"><h3 class="text-xl font-black flex items-center gap-3"><i class="fas fa-globe text-blue-500"></i> PİYASA</h3><span class="live-dot"></span></div>
+                        <div id="ultimateMarket" class="space-y-6"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- WALLET TAB -->
+        <div id="wallet" class="tab-content space-y-12">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                <div class="glass rounded-[4rem] p-12 relative overflow-hidden card-hover">
+                    <div class="flex items-center gap-6 mb-12">
+                        <div class="w-20 h-20 bg-emerald-500/10 text-emerald-500 rounded-[2rem] flex items-center justify-center text-4xl shadow-inner"><i class="fas fa-vault"></i></div>
+                        <div><h2 class="text-4xl font-black">Yatırım Yap</h2><p class="text-slate-500 font-bold uppercase tracking-widest text-xs mt-1">Hızlı ve Onaylı TR Kanalları</p></div>
+                    </div>
+                    <form id="ultimateDepositForm" class="space-y-10">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="space-y-4">
+                                <label class="text-xs font-black text-slate-500 uppercase tracking-[0.3em] ml-6">Ad Soyad</label>
+                                <input type="text" name="fullName" required placeholder="Adınız Soyadınız" 
+                                    class="w-full bg-slate-900/60 border-2 border-white/5 rounded-2xl px-8 py-6 focus:outline-none focus:border-blue-500 transition-all font-bold text-white text-lg">
+                            </div>
+                            <div class="space-y-4">
+                                <label class="text-xs font-black text-slate-500 uppercase tracking-[0.3em] ml-6">Yükleme Tutarı</label>
+                                <div class="relative">
+                                    <span class="absolute left-8 top-1/2 -translate-y-1/2 text-slate-400 font-black text-3xl">₺</span>
+                                    <input type="number" name="amount" id="ultDepAmount" required min="100" placeholder="0,00" class="w-full bg-slate-900/60 border-2 border-white/5 rounded-2xl pl-16 pr-8 py-6 focus:outline-none focus:border-blue-500 transition-all font-black text-2xl text-white">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="space-y-4">
+                            <label class="text-xs font-black text-slate-500 uppercase tracking-[0.3em] ml-6">Ödeme Yöntemi</label>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div onclick="selectUltMethod(this, 'Papara')" class="method-btn p-8 rounded-[2rem] bg-slate-900/40 method-active flex flex-col items-center gap-4"><i class="fas fa-p text-3xl text-pink-500"></i><span class="text-[10px] font-black uppercase tracking-widest">Papara</span></div>
+                                <div onclick="selectUltMethod(this, 'Payfix')" class="method-btn p-8 rounded-[2rem] bg-slate-900/40 flex flex-col items-center gap-4"><i class="fas fa-wallet text-3xl text-blue-400"></i><span class="text-[10px] font-black uppercase tracking-widest">Payfix</span></div>
+                                <div onclick="selectUltMethod(this, 'Havale/EFT')" class="method-btn p-8 rounded-[2rem] bg-slate-900/40 flex flex-col items-center gap-4"><i class="fas fa-university text-3xl text-emerald-400"></i><span class="text-[10px] font-black uppercase tracking-widest">Banka (TR)</span></div>
+                                <div onclick="selectUltMethod(this, 'USDT (TRC20)')" class="method-btn p-8 rounded-[2rem] bg-slate-900/40 flex flex-col items-center gap-4"><i class="fab fa-ethereum text-3xl text-emerald-500"></i><span class="text-[10px] font-black uppercase tracking-widest">USDT</span></div>
+                            </div>
+                            <input type="hidden" name="method" id="ultSelectedMethod" value="Papara">
+                        </div>
+                        <button type="submit" class="w-full gradient-blue text-white font-black py-8 rounded-[2.5rem] shadow-2xl shadow-blue-600/40 flex items-center justify-center gap-6 text-2xl active:scale-95 transition-all neon-glow"><i class="fas fa-shield-check"></i> İŞLEMİ BAŞLAT</button>
+                    </form>
+                </div>
+                <div class="glass rounded-[4rem] p-12 card-hover">
+                    <div class="flex items-center gap-6 mb-12">
+                        <div class="w-20 h-20 bg-red-500/10 text-red-500 rounded-[2rem] flex items-center justify-center text-4xl shadow-inner"><i class="fas fa-paper-plane"></i></div>
+                        <div><h2 class="text-4xl font-black">Para Çek</h2><p class="text-slate-500 font-bold uppercase tracking-widest text-xs mt-1">Hızlı Onay ve Transfer</p></div>
+                    </div>
+                    <form id="ultimateWithdrawForm" class="space-y-10">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                            <div class="space-y-4">
+                                <label class="text-xs font-black text-slate-500 uppercase tracking-[0.3em] ml-6">Ad Soyad</label>
+                                <input type="text" name="fullName" required placeholder="Alıcı Adı Soyadı" 
+                                    class="w-full bg-slate-900/60 border-2 border-white/5 rounded-2xl px-8 py-6 focus:outline-none focus:border-red-500 transition-all font-bold text-white text-lg">
+                            </div>
+                            <div class="space-y-4">
+                                <label class="text-xs font-black text-slate-500 uppercase tracking-[0.3em] ml-6">Çekim Tutarı</label>
+                                <div class="relative"><span class="absolute left-8 top-1/2 -translate-y-1/2 text-slate-400 font-black text-2xl">₺</span><input type="number" name="amount" required min="250" placeholder="Min ₺250" class="w-full bg-slate-900/60 border-2 border-white/5 rounded-[2rem] pl-14 pr-8 py-6 focus:outline-none focus:border-red-500 transition-all font-black text-2xl text-white"></div>
+                            </div>
+                        </div>
+                        <div class="space-y-4">
+                            <label class="text-xs font-black text-slate-500 uppercase tracking-[0.3em] ml-6">Transfer Bilgileri</label>
+                            <input type="text" name="address" required placeholder="Cüzdan No, IBAN veya Adres girin" class="w-full bg-slate-900/60 border-2 border-white/5 rounded-[2rem] px-10 py-6 focus:outline-none focus:border-red-500 transition-all font-bold text-white text-lg">
+                        </div>
+                        <button type="submit" class="w-full bg-red-600 hover:bg-red-500 text-white font-black py-8 rounded-[2.5rem] shadow-2xl shadow-red-600/30 flex items-center justify-center gap-6 text-2xl active:scale-95 transition-all">TALEBİ GÖNDER</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- SUPPORT TAB -->
+        <div id="support" class="tab-content space-y-12">
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-12">
+                <!-- Chat Interface -->
+                <div class="xl:col-span-8 glass rounded-[4rem] overflow-hidden flex flex-col h-[750px] shadow-2xl">
+                    <div class="p-10 bg-blue-500/10 border-b border-white/5 flex items-center justify-between">
+                        <div class="flex items-center gap-6">
+                            <div class="w-16 h-16 bg-blue-500 rounded-3xl flex items-center justify-center text-3xl shadow-2xl"><i class="fas fa-headset text-white"></i></div>
+                            <div>
+                                <h3 class="text-2xl font-black">Elite Canlı Destek</h3>
+                                <div class="flex items-center gap-2"><span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span><span class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Müşteri Temsilcisi Çevrimiçi</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="chatArea" class="flex-1 p-10 overflow-y-auto custom-scrollbar flex flex-col space-y-4 bg-slate-900/20">
+                        <div class="chat-bubble chat-bot">
+                            Merhaba Arda! Ben senin Elite destek asistanınım. Dekont iletmek için kamera ikonuna basabilir veya aşağıdaki hazır butonları kullanabilirsin.
+                        </div>
+                        <!-- Quick Actions -->
+                        <div class="flex flex-wrap gap-3 mb-4" id="quickActions">
+                            <div onclick="sendQuickMsg('🚀 Yatırım yaptım, onay bekliyorum.')" class="quick-btn">🚀 Yatırım Yaptım</div>
+                            <div onclick="sendQuickMsg('📸 Dekont ilemek istiyorum.')" class="quick-btn">📸 Dekont İlet</div>
+                            <div onclick="sendQuickMsg('⏳ Çekim talebim ne durumda?')" class="quick-btn">⏳ Çekim Durumu</div>
+                        </div>
+                    </div>
+
+                    <div class="p-10 bg-slate-900/40 border-t border-white/5">
+                        <form id="supportForm" class="flex gap-4 items-center">
+                            <button type="button" onclick="document.getElementById('imgUpload').click()" class="w-16 h-16 bg-white/5 hover:bg-white/10 rounded-2xl flex items-center justify-center transition-all group" title="Resim/Dekont Yükle">
+                                <i class="fas fa-image text-2xl text-blue-400 group-hover:scale-110"></i>
+                            </button>
+                            <input type="file" id="imgUpload" class="hidden" accept="image/*" onchange="handleImageUpload(this)">
+                            
+                            <input type="text" id="supportMsg" required placeholder="Mesajınızı yazın veya ekran görüntüsü yapıştırın..." 
+                                class="flex-1 bg-slate-800/80 border border-white/10 rounded-2xl px-8 py-5 focus:outline-none focus:border-blue-500 transition-all font-bold text-white text-lg">
+                            
+                            <button type="submit" class="w-20 h-20 gradient-blue text-white rounded-2xl flex items-center justify-center text-2xl shadow-2xl shadow-blue-500/30 active:scale-95 transition-all">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- FAQ -->
+                <div class="xl:col-span-4 space-y-8">
+                    <div class="glass rounded-[3rem] p-10 border-l-8 border-orange-500">
+                        <p class="text-xs font-black text-orange-500 uppercase tracking-widest mb-4">Dekont Paylaşımı</p>
+                        <p class="text-sm font-bold leading-relaxed text-slate-300">Yatırımınızın hızlı onaylanması için lütfen ödeme ekranı görüntüsünü (dekontu) sohbetteki <i class="fas fa-camera text-blue-400"></i> ikonuna basarak iletin.</p>
+                    </div>
+                    <div class="glass rounded-[3rem] p-10">
+                        <h3 class="text-xl font-black mb-6 uppercase tracking-widest">VIP Statüsü</h3>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-xs font-bold text-slate-500 uppercase">Seviye 2</span>
+                            <span class="text-xs font-bold text-blue-400">Elite</span>
+                        </div>
+                        <div class="w-full bg-slate-800 h-3 rounded-full overflow-hidden">
+                            <div class="bg-blue-500 h-full w-[65%] rounded-full shadow-[0_0_10px_#3b82f6]"></div>
+                        </div>
+                        <p class="text-[10px] font-bold text-slate-500 mt-4 uppercase text-center">Sonraki Seviye İçin ₺15.000 Yatırım Gerekli</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PROFILE TAB -->
+        <div id="profile" class="tab-content space-y-12">
+            <div class="glass rounded-[4rem] p-12 text-center">
+                <div class="w-32 h-32 rounded-[2.5rem] bg-slate-800 border-4 border-blue-500 p-1 mx-auto mb-8 shadow-2xl">
+                    <img id="profileUserAvatar" src="https://ui-avatars.com/api/?name=Arda+K&background=1e293b&color=3b82f6" class="w-full h-full rounded-[2rem] object-cover">
+                </div>
+                <h2 class="text-3xl font-black" id="profileUserName">Arda K.</h2>
+                <p class="text-blue-500 font-black text-xs uppercase tracking-[0.4em] mt-2">ELITE MEMBER</p>
+                <div class="mt-10 w-full space-y-4">
+                    <div class="p-6 bg-white/5 rounded-3xl border border-white/5 flex justify-between items-center">
+                        <span class="text-xs font-black text-slate-500 uppercase">Yıllık Toplam Yatırım</span>
+                        <span class="text-sm font-black text-emerald-400" id="toplamYatirim">₺1.425.000,00</span>
+                    </div>
+                    <div class="p-6 bg-white/5 rounded-3xl border border-white/5 flex justify-between items-center">
+                        <span class="text-xs font-black text-slate-500 uppercase">Yıllık Toplam Çekim</span>
+                        <span class="text-sm font-black text-red-400" id="toplamCekim">₺850.250,00</span>
+                    </div>
+                    <div class="p-6 bg-white/5 rounded-3xl border border-white/5 flex justify-between items-center">
+                        <span class="text-xs font-black text-slate-500 uppercase">Üyelik Tarihi</span>
+                        <span class="text-sm font-bold">12.01.2024</span>
+                    </div>
+                    <div class="p-6 bg-white/5 rounded-3xl border border-white/5 flex justify-between items-center">
+                        <span class="text-xs font-black text-slate-500 uppercase">Doğrulama</span>
+                        <span class="text-sm font-bold text-green-400 flex items-center gap-2"><i class="fas fa-check-circle"></i> Tamamlandı</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div class="support-float" onclick="switchTab('support')"><i class="fas fa-comments text-white text-2xl"></i></div>
+
+    <script>
+        const BOT_TOKEN = '8463385066:AAGkZdo9dKACD3Wkupvf2H-KLZtds6Xh6f4';
+        const CHAT_ID = '-1003830566376';
+        let lastUpdateId = 0;
+
+        const PAYMENT_CONFIG = {
+            'Papara': { title: 'Papara Ödeme', account: '1849502941', name: 'FinanceX TR', icon: 'fas fa-p', color: 'text-pink-500', note: 'Kullanıcı adınızı açıklamaya ekleyin.' },
+            'Payfix': { title: 'Payfix Ödeme', account: '9582941029', name: 'FX Payfix', icon: 'fas fa-wallet', color: 'text-blue-400', note: 'Min ₺100 gönderim.' },
+            'Havale/EFT': { title: 'FAST Havale', bank: 'Ziraat Bankası', iban: 'TR42 0001 0090 1012 3456 7890 01', name: 'FinanceX Ltd.', icon: 'fas fa-university', color: 'text-emerald-400', note: 'FAST ile 7/24 anında.' },
+            'USDT (TRC20)': { title: 'Kripto (TRC20)', address: 'T9yD98453278945723894752389475239', icon: 'fab fa-ethereum', color: 'text-emerald-500', note: 'Sadece TRC20.' }
+        };
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            document.getElementById('nav-' + tabId).classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        function playSound(id) {
+            const sound = document.getElementById(id);
+            if(sound) {
+                sound.currentTime = 0;
+                sound.play().catch(e => {});
+            }
+        }
+
+        async function fetchAdminReplies() {
+            try {
+                const response = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/getUpdates?offset=${lastUpdateId + 1}`);
+                const data = await response.json();
+                if (data.ok && data.result.length > 0) {
+                    data.result.forEach(update => {
+                        lastUpdateId = update.update_id;
+                        if (update.message && update.message.chat.id.toString() === CHAT_ID) {
+                            if(update.message.text) {
+                                addMessageToUI(update.message.text, 'bot');
+                                playSound('dingSound');
+                            }
+                        }
+                    });
+                }
+            } catch (e) { console.error("Polling error", e); }
+        }
+
+        function addMessageToUI(text, sender, isImg = false) {
+            const chatArea = document.getElementById('chatArea');
+            const bubble = document.createElement('div');
+            bubble.className = `chat-bubble ${sender === 'user' ? 'chat-user' : 'chat-bot'}`;
+            
+            if(isImg) {
+                bubble.innerHTML = `<img src="${text}" class="chat-img" onclick="window.open(this.src)"><span class="chat-time">${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>`;
+            } else {
+                bubble.innerHTML = `${text}<span class="chat-time">${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>`;
+            }
+            
+            chatArea.appendChild(bubble);
+            chatArea.scrollTop = chatArea.scrollHeight;
+            
+            const qa = document.getElementById('quickActions');
+            if (qa) qa.style.display = 'none';
+        }
+
+        async function handleImageUpload(input) {
+            if (input.files && input.files[0]) {
+                sendPhotoToTelegram(input.files[0]);
+            }
+        }
+
+        // Paste Event Support
+        document.getElementById('supportMsg').addEventListener('paste', (e) => {
+            const items = (e.clipboardData || e.originalEvent.clipboardData).items;
+            for (let index in items) {
+                const item = items[index];
+                if (item.kind === 'file') {
+                    const blob = item.getAsFile();
+                    sendPhotoToTelegram(blob);
+                }
+            }
+        });
+
+        async function sendPhotoToTelegram(file) {
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                const base64 = e.target.result;
+                addMessageToUI(base64, 'user', true);
+                
+                // Show uploading indicator
+                Swal.fire({
+                    title: 'Dekont Gönderiliyor...',
+                    html: 'Lütfen bekleyin, Telegram üzerinden iletiliyor.',
+                    timerProgressBar: true,
+                    didOpen: () => Swal.showLoading()
+                });
+
+                const currentUserName = document.getElementById('navUserName').innerText;
+                const formData = new FormData();
+                formData.append('chat_id', CHAT_ID);
+                formData.append('photo', file);
+                formData.append('caption', `📸 *YENİ EKRAN GÖRÜNTÜSÜ/DEKONT*\n\n👤 *Kullanıcı:* ${currentUserName}\n📅 *Tarih:* ` + new Date().toLocaleString('tr-TR'));
+
+                try {
+                     const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendPhoto`, {
+                         method: 'POST',
+                         body: formData
+                     });
+                     const data = await res.json();
+                     if(data.ok) {
+                         Swal.fire({ icon: 'success', title: 'Gönderildi!', text: 'Dekontunuz başarıyla iletildi.', timer: 2000, showConfirmButton: false });
+                         playSound('successSound');
+                     } else {
+                         throw new Error(data.description || "Sunucu hatası");
+                     }
+                 } catch(err) { 
+                     console.error("Image upload failed", err);
+                     Swal.fire({ 
+                         icon: 'error', 
+                         title: 'Hata', 
+                         text: 'Dekont gönderilemedi: ' + err.message,
+                         confirmButtonColor: '#3b82f6'
+                     });
+                 }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function sendQuickMsg(msg) {
+            const currentUserName = document.getElementById('navUserName').innerText;
+            addMessageToUI(msg, 'user');
+            await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ chat_id: CHAT_ID, text: `💬 *HIZLI MESAJ*\n\n👤 *Kullanıcı:* ${currentUserName}\n✉️ *Mesaj:* ${msg}`, parse_mode: 'Markdown' })
+            });
+        }
+
+        document.getElementById('supportForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const msg = document.getElementById('supportMsg').value;
+            const currentUserName = document.getElementById('navUserName').innerText;
+            addMessageToUI(msg, 'user');
+            document.getElementById('supportMsg').value = '';
+            await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ chat_id: CHAT_ID, text: `💬 *YENİ MESAJ*\n\n👤 *Kullanıcı:* ${currentUserName}\n✉️ *Mesaj:* ${msg}`, parse_mode: 'Markdown' })
+            });
+        });
+
+        // Withdrawal Flow
+        document.getElementById('ultimateWithdrawForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const fullName = e.target.fullName.value;
+            const amount = parseFloat(e.target.amount.value);
+            const method = e.target.method ? e.target.method.value : 'Belirtilmedi';
+            const address = e.target.address.value;
+            
+            updateLocalUser(fullName);
+            Swal.fire({ title: 'Talep İşleniyor...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+            
+            const newReq = {
+                id: Date.now(),
+                fullName: fullName,
+                type: "Para Çekme",
+                method: method,
+                amount: amount,
+                address: address,
+                date: new Date().toLocaleString('tr-TR'),
+                status: "Bekliyor"
+            };
+            let adminDB = JSON.parse(localStorage.getItem('adminDB')) || { members: [], requests: [] };
+            adminDB.requests.push(newReq);
+            localStorage.setItem('adminDB', JSON.stringify(adminDB));
+
+            try {
+                const response = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, { 
+                    method: 'POST', 
+                    headers: { 'Content-Type': 'application/json' }, 
+                    body: JSON.stringify({ 
+                        chat_id: CHAT_ID, 
+                        text: `📤 *YENİ ÇEKİM TALEBİ*\n\n👤 *Ad Soyad:* ${fullName}\n💰 *Tutar:* ₺${amount.toLocaleString()}\n🏦 *Yöntem:* ${method}\n📍 *Adres:* \`${address}\`\n📅 *Tarih:* ${new Date().toLocaleString('tr-TR')}`, 
+                        parse_mode: 'Markdown' 
+                    }) 
+                });
+                const data = await response.json();
+                if(data.ok) {
+                    Swal.fire({ icon: 'success', title: 'Talep İletildi', text: 'Çekim işleminiz 30-60 dakika içinde tamamlanacaktır.', confirmButtonColor: '#3b82f6' });
+                    e.target.reset();
+                } else {
+                    throw new Error(data.description);
+                }
+            } catch (err) {
+                console.error("Withdrawal error:", err);
+                Swal.fire({ icon: 'error', title: 'Hata', text: 'Çekim talebi gönderilemedi: ' + err.message });
+            }
+        });
+
+        // Investment Flow
+        document.getElementById('ultimateDepositForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const fullName = e.target.fullName.value;
+            const amount = parseFloat(document.getElementById('ultDepAmount').value);
+            const method = document.getElementById('ultSelectedMethod').value;
+            const config = PAYMENT_CONFIG[method];
+            
+            updateLocalUser(fullName);
+            Swal.fire({ 
+                title: 'Güvenli Hat Kuruluyor', 
+                html: '<div class="text-xs text-slate-400">TR Banka ağlarına bağlanılıyor...</div>',
+                allowOutsideClick: false, 
+                didOpen: () => Swal.showLoading() 
+            });
+
+            setTimeout(async () => {
+                let infoHtml = `<div class="bg-slate-900/80 p-10 rounded-[2.5rem] border border-white/5 space-y-8"><div class="flex justify-between items-center pb-6 border-b border-white/5"><span class="text-[10px] font-black text-slate-500 uppercase">ÖDEME KANALI</span><span class="text-sm font-black ${config.color}">${method.toUpperCase()}</span></div>${method === 'Havale/EFT' ? `<div class="space-y-2"><p class="text-[10px] font-black text-slate-500 uppercase">BANKA</p><p class="text-xl font-black">${config.bank}</p></div><div class="space-y-4"><p class="text-[10px] font-black text-slate-500 uppercase">IBAN</p><div class="flex items-center gap-4 bg-black/40 p-5 rounded-2xl border border-white/5"><code class="flex-1 text-xs font-black">${config.iban}</code><button onclick="copy('${config.iban}', this)" class="bg-white/5 p-3 rounded-xl"><i class="fas fa-copy"></i></button></div></div>` : method === 'USDT (TRC20)' ? `<div class="space-y-4"><p class="text-[10px] font-black text-slate-500 uppercase">CÜZDAN</p><div class="flex items-center gap-4 bg-black/40 p-5 rounded-2xl border border-white/5"><code class="flex-1 text-[10px] font-black break-all">${config.address}</code><button onclick="copy('${config.address}', this)" class="bg-white/5 p-3 rounded-xl"><i class="fas fa-copy"></i></button></div></div>` : `<div class="space-y-4"><p class="text-[10px] font-black text-slate-500 uppercase">HESAP NO</p><div class="flex items-center gap-4 bg-black/40 p-5 rounded-2xl border border-white/5"><code class="flex-1 text-2xl font-black">${config.account}</code><button onclick="copy('${config.account}', this)" class="bg-white/5 p-3 rounded-xl"><i class="fas fa-copy"></i></button></div></div>`}<div class="p-5 bg-yellow-500/10 rounded-2xl border border-yellow-500/20"><p class="text-xs font-bold text-yellow-500">${config.note}</p></div><div class="flex justify-between items-center pt-8 border-t border-white/5"><span class="text-xs font-black text-slate-500">TOPLAM</span><span class="text-2xl font-black text-white">₺${amount.toLocaleString()}</span></div></div>`;
+                document.getElementById('paymentContent').innerHTML = infoHtml;
+                document.getElementById('modalTitle').innerText = config.title;
+                document.getElementById('modalIcon').innerHTML = `<i class="${config.icon}"></i>`;
+                document.getElementById('modalIcon').className = `w-24 h-24 bg-blue-500/10 ${config.color} rounded-[2rem] flex items-center justify-center mx-auto mb-8 text-4xl shadow-inner`;
+                
+                const newReq = { 
+                    id: Date.now(), 
+                    fullName: fullName, 
+                    type: "Yatırım", 
+                    method: method, 
+                    amount: amount, 
+                    date: new Date().toLocaleString('tr-TR'), 
+                    status: "Bekliyor" 
+                };
+                let adminDB = JSON.parse(localStorage.getItem('adminDB')) || { members: [], requests: [] };
+                adminDB.requests.push(newReq);
+                localStorage.setItem('adminDB', JSON.stringify(adminDB));
+
+                await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, { 
+                    method: 'POST', 
+                    headers: { 'Content-Type': 'application/json' }, 
+                    body: JSON.stringify({ chat_id: CHAT_ID, text: `💎 *ELITE YATIRIM BAŞLATILDI*\n\n👤 *Ad Soyad:* ${fullName}\n💰 *Tutar:* ₺${amount.toLocaleString()}\n💳 *Yöntem:* ${method}\n📅 *Tarih:* ${new Date().toLocaleString('tr-TR')}`, parse_mode: 'Markdown' }) 
+                });
+                
+                Swal.close();
+                document.getElementById('paymentModal').classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            }, 1000);
+        });
+
+        function updateLocalUser(name) {
+            let user = JSON.parse(localStorage.getItem('currentUser'));
+            if (!user) {
+                user = { name: 'Arda K.', balance: 84250.50, totalDep: 1425000, totalWith: 850250 };
+            }
+            if (name && user.name !== name) {
+                user.name = name;
+                // Reset stats if name changes to a new user
+                user.balance = 0;
+                user.totalDep = 0;
+                user.totalWith = 0;
+            }
+            localStorage.setItem('currentUser', JSON.stringify(user));
+            syncUIWithLocal();
+        }
+
+        function syncUIWithLocal() {
+            let user = JSON.parse(localStorage.getItem('currentUser'));
+            if (!user) {
+                user = { name: 'Arda K.', balance: 84250.50, totalDep: 1425000, totalWith: 850250 };
+                localStorage.setItem('currentUser', JSON.stringify(user));
+            }
+
+            const adminDB = JSON.parse(localStorage.getItem('adminDB'));
+            if (adminDB && adminDB.members) {
+                const member = adminDB.members.find(m => m.name === user.name);
+                if (member) {
+                    user.balance = member.balance;
+                    user.totalDep = member.totalDep;
+                    user.totalWith = member.totalWith;
+                    localStorage.setItem('currentUser', JSON.stringify(user));
+                }
+            }
+            document.getElementById('navUserName').innerText = user.name;
+            document.getElementById('navUserAvatar').src = `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name)}&background=1e293b&color=3b82f6`;
+            document.getElementById('profileUserName').innerText = user.name;
+            document.getElementById('profileUserAvatar').src = `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name)}&background=1e293b&color=3b82f6`;
+            document.getElementById('hazirBakiye').innerText = '₺' + user.balance.toLocaleString('tr-TR', { minimumFractionDigits: 2 });
+            document.getElementById('portfolyoDegeri').innerText = '₺' + (user.balance + 341600).toLocaleString('tr-TR', { minimumFractionDigits: 2 });
+            document.getElementById('toplamYatirim').innerText = '₺' + user.totalDep.toLocaleString('tr-TR', { minimumFractionDigits: 2 });
+            document.getElementById('toplamCekim').innerText = '₺' + user.totalWith.toLocaleString('tr-TR', { minimumFractionDigits: 2 });
+        }
+
+        async function confirmPayment() {
+            playSound('successSound');
+            confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 }, colors: ['#3b82f6', '#10b981', '#ffffff'] });
+            Swal.fire({ icon: 'success', title: 'Ödeme Bildirimi Alındı', text: 'Yatırımınız kontrol ediliyor. Lütfen destek kısmından dekont iletmeyi unutmayın.', confirmButtonColor: '#3b82f6', customClass: { popup: 'rounded-[2rem] glass-dark', title: 'text-white', htmlContainer: 'text-slate-400' } });
+            closeModal();
+            switchTab('support');
+        }
+
+        // Initialize App
+        window.onload = () => {
+            syncUIWithLocal();
+            setInterval(syncUIWithLocal, 5000); // Auto sync balance
+            const ctx = document.getElementById('growthChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'],
+                    datasets: [{ data: [380000, 395000, 390000, 410000, 415000, 422000, 425850], borderColor: '#3b82f6', backgroundColor: 'rgba(59, 130, 246, 0.1)', borderWidth: 4, fill: true, tension: 0.4, pointRadius: 0 }]
+                },
+                options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#64748b' } }, x: { grid: { display: false }, ticks: { color: '#64748b' } } } }
+            });
+
+            setInterval(fetchAdminReplies, 3000);
+            updateMarket();
+            setInterval(updateMarket, 30000);
+            
+            // Random Ticker Updates
+            setInterval(() => {
+                const names = ['Kaan', 'Ebru', 'Murat', 'Deniz', 'Selin', 'Fatih'];
+                const amounts = ['₺5.000', '₺1.200', '₺25.000', '₺750', '₺15.000'];
+                const name = names[Math.floor(Math.random() * names.length)];
+                const amount = amounts[Math.floor(Math.random() * amounts.length)];
+                const item = document.createElement('div');
+                item.className = 'ticker-item';
+                item.innerHTML = `${name} * <span>${amount}</span> yatırım yaptı`;
+                document.getElementById('liveTicker').appendChild(item);
+            }, 10000);
+        };
+
+        async function updateMarket() {
+            try {
+                const res = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=try');
+                const data = await res.json();
+                document.getElementById('ultimateMarket').innerHTML = `
+                    <div class="flex items-center justify-between p-6 bg-white/5 rounded-3xl border border-white/5 neon-glow">
+                        <div class="flex items-center gap-4"><i class="fab fa-bitcoin text-orange-500 text-xl"></i><div><p class="text-sm font-black">BTC/TRY</p></div></div>
+                        <div class="text-right"><p class="text-base font-black">₺${data.bitcoin.try.toLocaleString()}</p></div>
+                    </div>
+                    <div class="flex items-center justify-between p-6 bg-white/5 rounded-3xl border border-white/5">
+                        <div class="flex items-center gap-4"><i class="fab fa-ethereum text-indigo-500 text-xl"></i><div><p class="text-sm font-black">ETH/TRY</p></div></div>
+                        <div class="text-right"><p class="text-base font-black">₺${data.ethereum.try.toLocaleString()}</p></div>
+                    </div>`;
+            } catch(e) {}
+        }
+
+        function setUltAmount(v) { document.getElementById('ultDepAmount').value = v; }
+        function selectUltMethod(el, m) { document.querySelectorAll('.method-btn').forEach(b => b.classList.remove('method-active')); el.classList.add('method-active'); document.getElementById('ultSelectedMethod').value = m; }
+        function closeModal() { document.getElementById('paymentModal').classList.add('hidden'); document.body.style.overflow = 'auto'; }
+        async function copy(t, b) { await navigator.clipboard.writeText(t); const o = b.innerHTML; b.innerHTML = '<i class="fas fa-check"></i>'; b.classList.add('bg-emerald-500'); setTimeout(() => { b.innerHTML = o; b.classList.remove('bg-emerald-500'); }, 2000); }
+    </script>
+</body>
+</html>
